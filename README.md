@@ -17,6 +17,7 @@ DMEM fix explained below.
 
 ## Table of contents
 
+- [Changelog](#changelog)
 1. [What is this?](#1-what-is-this)
 2. [Requirements](#2-requirements)
 3. [Quick start](#3-quick-start)
@@ -32,6 +33,52 @@ DMEM fix explained below.
 13. [Updating this repository](#13-updating-this-repository)
 14. [Credits and license](#14-credits-and-license)
 15. [Disclaimer](#15-disclaimer)
+
+---
+
+## Changelog
+
+### 2026-12-19 — HTTPS prompt fix + documentation
+
+- **Fixed — the HTTPS prompt stays on YOUR site:** on a PS4 over HTTPS the
+  page asked "switch to HTTP?" and answering YES redirected to the official
+  upstream host (`webkitty.arabpixel.net`), dragging users off forks and
+  mirrors onto a site that does not carry these fixes. YES now re-requests
+  **the site you actually opened** over HTTP: the target is derived from the
+  current URL (same host, path and query — only the scheme changes), so it
+  works identically on GitHub Pages, a LAN `host.py`, or any mirror. If the
+  host enforces HTTPS (Pages does), it simply redirects back to this same
+  site. Answering NO still remembers the choice and never asks again.
+  (`index.html`)
+- **Removed — upstream `CNAME` file:** it pointed GitHub Pages at the
+  original author's custom domain — a hijack risk for any fork. This repo's
+  Pages configuration already ignored it (`cname: null`), so removing it
+  changes nothing except eliminating the risk.
+- **Docs:** README rewritten into a full guide (quick start, stage-by-stage
+  explanation, the Pro fix with its risks, payload table with SHA-256s, log
+  reference, troubleshooting, glossary, credits) and this changelog added.
+
+### 2026-12-18 — first public release (chain build v14)
+
+- **PS4 Pro fix (`PRO_DMEM_MANUAL`):** releases up to 12 owner-less 64 KiB
+  DMEM blocks — after an on-console warning dialog — so the import gate can
+  plan on a Pro cold boot; auto-skips when the window is already free. The
+  dead 655-descriptor gate was removed (hardware-proven impossible on Pro).
+- **Console model selector:** Fat / Slim / Pro radios (start page + exploit
+  section), persisted as `ps4Model`, gating the Pro fix; `?model=` override.
+- **Multi-payload H4 loader:** GoldHEN (stable build, default), GoldHEN b33
+  fallback, nexHEN v1.10, Scene-Collective HEN, proven 14.04 HEN — every
+  profile gate-verified against its exact bytes; whole-image byte compare
+  before launch.
+- **Real flavor routing:** PS4HEN → hen_sc, nexHEN → nexHEN-ps4, GoldHEN →
+  stable build; selection read from four sources (checked radio / session
+  key / memory / localStorage) with `JB-PL` diagnostics; `&pl=` per-boot
+  override; `FORCE_GOLDHEN` kill switch.
+- **host.py hardening:** the `/t` log endpoint survives a broken stdout;
+  AppCache manifests are re-stamped from file mtimes so they self-update.
+- **Manifest:** `140x.manifest` carries the new payload blobs.
+- **Hosting:** published to GitHub + GitHub Pages (markers: chain
+  `JB-BUILD v14`, stage `fire AP v10`).
 
 ---
 

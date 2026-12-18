@@ -51,9 +51,15 @@
         var isLocalServer = /^(127\.|192\.168\.|10\.|172\.(1[6-9]|2[0-9]|3[0-1])\.)/.test(window.location.hostname);
         var isCurrentHTTPS = window.location.protocol === 'https:';
         if (isThisPS4 && goToHttps && !isLocalServer && isCurrentHTTPS) {
-            if (confirm("You are currently using HTTPS, which prevents loading payloads through a local bin/elf loader servers, switch to http instead? (recommended)")) {
+            if (confirm("You are currently using HTTPS, which prevents loading payloads through a local bin/elf loader servers, switch to http on this site instead? (recommended)")) {
                 window.abortLoading = true;
-                window.location.href = "http://webkitty.arabpixel.net";
+                // FIX: stay on the site the user opened -- derive the target
+                // from the current URL (same host/path/query, http scheme).
+                // Upstream hardcoded the official webkitty.arabpixel.net here,
+                // dragging PS4 users off forks/mirrors to a site without these
+                // fixes.  HTTPS-forcing hosts (GitHub Pages) simply redirect
+                // back to this same site.
+                window.location.href = window.location.href.replace(/^https:/, "http:");
             } else {
                 localStorage.setItem("dontHTTPS", "1");
             }
