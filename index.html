@@ -46,22 +46,45 @@
             document.dir = "ltr";
 
         // redirect to http request
-        var goToHttps = localStorage.getItem("dontHTTPS") != "1";
+        // FIX 2: YES used to loop forever on HTTPS-forcing hosts (GitHub
+        // Pages): YES -> http:// -> 301 -> https:// -> prompt again, because
+        // nothing recorded the attempt.  The switch is now tagged with
+        // ?httpSwitch=1, which survives the 301: when the page returns
+        // carrying that tag we know the http switch bounced, so the prompt is
+        // skipped silently and the choice is remembered.  Every storage touch
+        // is try/catch-wrapped so a blocked localStorage can never break the
+        // page or re-trigger the loop.
+        function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+        function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
+        var goToHttps = lsGet("dontHTTPS") != "1";
         var isThisPS4 = navigator.userAgent.indexOf("PlayStation 4") !== -1;
         var isLocalServer = /^(127\.|192\.168\.|10\.|172\.(1[6-9]|2[0-9]|3[0-1])\.)/.test(window.location.hostname);
         var isCurrentHTTPS = window.location.protocol === 'https:';
-        if (isThisPS4 && goToHttps && !isLocalServer && isCurrentHTTPS) {
+        var justBouncedFromHttp = false;
+        if ((window.location.search || "").indexOf("httpSwitch=1") !== -1) {
+            justBouncedFromHttp = true;
+            try {
+                var cleanSearch = (window.location.search || "")
+                    .replace(/([?&])httpSwitch=1(&|$)/, "$1")
+                    .replace(/[?&]$/, "");
+                window.history.replaceState(null, "",
+                    window.location.pathname + cleanSearch + (window.location.hash || ""));
+            } catch (e) { }
+        }
+        if (justBouncedFromHttp) {
+            lsSet("dontHTTPS", "1");      // the host forces HTTPS -- stop asking
+        } else if (isThisPS4 && goToHttps && !isLocalServer && isCurrentHTTPS) {
             if (confirm("You are currently using HTTPS, which prevents loading payloads through a local bin/elf loader servers, switch to http on this site instead? (recommended)")) {
                 window.abortLoading = true;
-                // FIX: stay on the site the user opened -- derive the target
-                // from the current URL (same host/path/query, http scheme).
-                // Upstream hardcoded the official webkitty.arabpixel.net here,
-                // dragging PS4 users off forks/mirrors to a site without these
-                // fixes.  HTTPS-forcing hosts (GitHub Pages) simply redirect
-                // back to this same site.
-                window.location.href = window.location.href.replace(/^https:/, "http:");
+                // Stay on the site the user opened: same host/path/query,
+                // http scheme, tagged so a bounce-back is recognized.
+                // (Upstream hardcoded webkitty.arabpixel.net here, dragging
+                // PS4 users off forks/mirrors.)
+                var httpUrl = window.location.href.replace(/^https:/, "http:");
+                httpUrl += (httpUrl.indexOf("?") === -1 ? "?" : "&") + "httpSwitch=1";
+                window.location.href = httpUrl;
             } else {
-                localStorage.setItem("dontHTTPS", "1");
+                lsSet("dontHTTPS", "1");
             }
         }
     </script>
