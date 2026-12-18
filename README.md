@@ -50,6 +50,15 @@ DMEM fix explained below.
   host enforces HTTPS (Pages does), it simply redirects back to this same
   site. Answering NO still remembers the choice and never asks again.
   (`index.html`)
+- **Fixed — the prompt could repeat forever:** on an HTTPS-forcing host the
+  YES answer bounced straight back to the same page and asked again — a loop,
+  because nothing recorded the attempt. The switch is now tagged
+  `?httpSwitch=1` (the tag survives the redirect): when the page returns
+  wearing it, the prompt is skipped silently, the choice is remembered, and
+  the tag is cleaned from the address bar. Every storage access is
+  exception-safe, so even a console with blocked localStorage gets exactly
+  one prompt per visit — never a loop. Verified with a 15-scenario harness
+  against the real `index.html` and GitHub's live 301 behavior.
 - **Removed — upstream `CNAME` file:** it pointed GitHub Pages at the
   original author's custom domain — a hijack risk for any fork. This repo's
   Pages configuration already ignored it (`cname: null`), so removing it
