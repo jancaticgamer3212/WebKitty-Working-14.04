@@ -18906,11 +18906,31 @@ function makeRpc(worker) {
                 return cands;
             };
             window.__FW1404_PATCH_URL = FW1404_BASE + "patches/hen_1404_v2.bin?cb=" + (new Date()).getTime();
+            // Result popups (v16): the PS4 alert() is the only reliable
+            // modal in this browser.  A failed run must say COLD BOOT -- a
+            // run consumes kernel memory (DMEM) that only a full power cycle
+            // frees, so retrying on the same boot dies the same way.
+            const COLDBOOT_STEPS =
+                "\n\nHOW TO COLD BOOT YOUR PS4:\n"
+                + "1. Hold the console's POWER button until it shuts off "
+                + "(or: PS button > Power > Turn Off PS4) -- NOT rest mode.\n"
+                + "2. Wait until all lights are off.\n"
+                + "3. Unplug the power cord for about 30 seconds.\n"
+                + "4. Plug it back in, power on, reopen this page and run "
+                + "the jailbreak ONCE.\n\n"
+                + "One jailbreak attempt per cold boot: a run consumes kernel "
+                + "memory that only a full power cycle frees.";
+            function jbAlertFail(stepNo, label, reason) {
+                try {
+                    alert("JAILBREAK FAILED\n(step " + stepNo + "/7: " + label + ")"
+                          + (reason ? "\n\n" + reason : "") + COLDBOOT_STEPS);
+                } catch (e) { }
+            }
             // BUILD MARKER: the host log MUST show this line before the stages
             // run.  If it is missing or says an older tag, the PS4 executed a
             // cached chain_afunix.js -- clear the browser cache / press the
             // Update-cache button and retry.
-            mark("JB-BUILD", "WebKitty-1404 v15 (PS4HEN -> proven 14.04 HEN; hen_sc demoted to experimental &pl=hensc)");
+            mark("JB-BUILD", "WebKitty-1404 v16 (JB result popups: SUCCESS alert + cold-boot-instruction failure alert)");
             mark("JB", "starting 7-stage 14.04 HEN run (verbose)");
             for (let n = 0; n < JB_STAGES.length; ++n) {
                 const label = JB_STAGES[n][0], path = JB_STAGES[n][1],
@@ -18925,6 +18945,7 @@ function makeRpc(worker) {
                             + ") -- stopping before the next step";
                         mark("JB " + stepNo + "/7", "gate FAILED  " + label + "  " + msg);
                         state("JB failed at step " + stepNo + "/7", "bad");
+                        jbAlertFail(stepNo, label, msg);
                         return;
                     }
                     sent = fr.t;
@@ -18953,6 +18974,7 @@ function makeRpc(worker) {
                         + "  missing " + missing.join(" + ") + "  answer: " + shown);
                     try { console.log("[JB " + stepNo + "/7 full answer] " + shownAll); } catch (e) { }
                     state("JB failed at step " + stepNo + "/7 (" + label + ")", "bad");
+                    jbAlertFail(stepNo, label, "missing gate(s): " + missing.join(" + "));
                     return;
                 }
                 if (shownAll.length > 2000) {
@@ -18961,6 +18983,14 @@ function makeRpc(worker) {
             }
             mark("JB-DONE", "all 7 gates passed -- HEN launched");
             state("HEN launched", "ok");
+            try {
+                alert("JAILBREAK SUCCESS!\n\n" + payloadLabel
+                      + " launched -- your console is jailbroken.\n\n"
+                      + "You can keep this page open or close it; the "
+                      + payloadLabel + " keeps running.\n"
+                      + "Do NOT jailbreak again on this boot -- power-cycle "
+                      + "the console before the next attempt.");
+            } catch (e) { }
             if (typeof window.jailbreakSuccess === "function") window.jailbreakSuccess("HEN launched", true);
             return;
         }

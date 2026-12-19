@@ -38,6 +38,17 @@ DMEM fix explained below.
 
 ## Changelog
 
+### 2026-12-19 (third) — jailbreak result popups
+
+- **Added — on-console popups for the JB result (chain v16):** a failed run
+  now raises an alert naming the failed step plus **cold-boot instructions**
+  (hold power → off, not rest → unplug ~30 s → power on → run once), because
+  a run consumes kernel memory that only a full power cycle frees — retrying
+  on the same boot dies the same way. A successful run raises **"JAILBREAK
+  SUCCESS"** with the launched payload's name and a "do not re-jailbreak this
+  boot" note. The PS4 `alert()` is the only reliable modal in this browser.
+  Both popups are try/catch-wrapped so they can never break the run.
+
 ### 2026-12-19 (second) — PS4HEN payload safety reroute
 
 - **Fixed — PS4HEN no longer launches the unverified Scene-Collective blob:**
