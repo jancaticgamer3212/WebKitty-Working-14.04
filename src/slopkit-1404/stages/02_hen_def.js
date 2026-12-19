@@ -4,8 +4,9 @@
   //
   // Multi-payload: GoldHEN (the stable XeMoNet-proport b19 build -- the
   // default for every GoldHEN selection), the b33 b19 build as fallback,
-  // nexHEN (ItsJokerZz v1.10), HEN (Scene-Collective ps4-hen), plus the
-  // original proven 14.04 HEN (patches/hen_1404_v2.bin).
+  // nexHEN (ItsJokerZz v1.10), the proven 14.04 HEN (patches/
+  // hen_1404_v2.bin -- the PS4HEN flavor's payload), plus the
+  // Scene-Collective build as EXPERIMENTAL 'hensc' only (&pl=hensc).
   //
   // The launch mechanism is unchanged from the proven route:
   //   H4.load(kind)  -> fetch + allowlist the chosen blob
@@ -64,14 +65,18 @@
       label: "nexHEN (ItsJokerZz v1.10)",
       sha: "itsjokerzz nexHEN v1.10",
     },
-    hen: {
+    // EXPERIMENTAL -- NOT routed by any flavor.  Generic upstream
+    // ps4-hen-plugins CI build; its firmware target is unverified on
+    // 14.04 and a test run produced system-level OOM dialogs.  Reachable
+    // only via H4.load('hensc') / &pl=hensc until proven on hardware.
+    hensc: {
       url: "includes/payloads/HEN/hen_sc.bin",
       bytes: 502656,
       entry: 0x4c48,
       chunks: 8,
       head0: 0xe9,
       relaxed: true,
-      label: "HEN (Scene-Collective ps4-hen)",
+      label: "HEN (Scene-Collective, EXPERIMENTAL)",
       sha: "scene-collective pre-release-main-190",
     },
     // The original, proven 14.04 HEN (kept as the safe fallback).
@@ -108,7 +113,7 @@
 
   H.load = function (kind) {
     kind = (kind === "goldhen" || kind === "goldhen_b33" || kind === "nexhen"
-            || kind === "hen1404" || kind === "hen") ? kind : "goldhen";
+            || kind === "hen1404" || kind === "hensc") ? kind : "goldhen";
     var prof = PROFILES[kind];
     H.kind = kind;
     if (prof.mapSize) H.size = prof.mapSize;

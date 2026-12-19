@@ -18786,20 +18786,25 @@ function makeRpc(worker) {
             // Map WebKitty's payload selection (chooseHEN -> payload_path) to
             // the H4 loader profile.  All three flavors are INTEGRATED and
             // their bins + gates are verified on disk:
-            //   nexHEN -> includes/payloads/HEN/nexHEN-ps4.bin (ItsJokerZz
+            //   nexHEN  -> includes/payloads/HEN/nexHEN-ps4.bin (ItsJokerZz
             //             v1.10, non-e9/noEntry prologue, 4 MiB RWX map,
             //             relaxed size+head gates; byte-compare on check)
-            //   HEN    -> includes/payloads/HEN/hen_sc.bin (Scene-Collective
-            //             ps4-hen, e9 entry 0x4c48, relaxed gates)
-            //   other  -> src/slopkit-1404/patches/hen_1404_v2.bin (the
-            //             proven 14.04 HEN fallback)
-            // ROUTING: real profiles launch -- PS4HEN -> hen_sc.bin,
-            // nexHEN -> nexHEN-ps4.bin, GoldHEN -> goldhen_proport.bin
+            //   PS4HEN  -> src/slopkit-1404/patches/hen_1404_v2.bin (the
+            //             PROVEN 14.04 HEN, strict gates).  The generic
+            //             Scene-Collective build (hen_sc.bin) is demoted to
+            //             the experimental 'hensc' profile: its firmware
+            //             target is unverified and a test launch produced
+            //             system-level OOM dialogs -- &pl=hensc only.
+            //   other  -> hen_1404_v2.bin (same proven HEN fallback)
+            // ROUTING: PS4HEN -> the proven hen_1404_v2.bin (NOT the
+            // experimental hen_sc), nexHEN -> nexHEN-ps4.bin, GoldHEN ->
+            // goldhen_proport.bin
             // (stable).  FORCE_GOLDHEN (below) is a kill switch: set it back
             // to true to force every flavor onto the stable GoldHEN build
             // (the earlier safety hold, for boots where a profile misbehaves).
             // Per-boot override without editing code: append &pl=nexhen,
-            // &pl=hen, &pl=hen1404 or &pl=goldhen to the page URL.
+            // &pl=hen (proven HEN), &pl=goldhen, or -- experimentally --
+            // &pl=hensc to the page URL.
             // Multi-source flavor detection: the nexHEN run of 2026-12-18
             // proved payload_path alone is not trustworthy on this console
             // (the user picked nexHEN but JB-PL read goldhen -- an AppCache
@@ -18828,7 +18833,7 @@ function makeRpc(worker) {
             catch (_e4) { }
             var _pickFlavor = function (v) {
                 if (v === "nexhen") return "nexhen";
-                if (v === "ps4hen") return "hen";
+                if (v === "ps4hen") return "hen1404";
                 if (v === "goldhen") return "goldhen";
                 return "";
             };
@@ -18840,7 +18845,7 @@ function makeRpc(worker) {
             } else if (_wkPl.indexOf("ps4hen") >= 0
                        || _wkPl.indexOf("hen_sc") >= 0
                        || _wkPl.indexOf("ps4-hen") >= 0) {
-                payloadSel = "hen"; selSrc = "payload_path";
+                payloadSel = "hen1404"; selSrc = "payload_path";
             } else if (_wkPl.length > 0 && _wkPl.indexOf("goldhen") < 0) {
                 payloadSel = "hen1404"; selSrc = "payload_path";
             } else if ((_cSel = _pickFlavor(_wkFlav))) {
@@ -18856,9 +18861,12 @@ function makeRpc(worker) {
             try {
                 var _plOv = (new URLSearchParams(location.search || "")
                              .get("pl") || "").toLowerCase();
-                if (_plOv === "nexhen" || _plOv === "hen"
-                    || _plOv === "hen1404" || _plOv === "goldhen") {
+                if (_plOv === "nexhen" || _plOv === "hen1404"
+                    || _plOv === "goldhen" || _plOv === "hensc") {
                     payloadKind = _plOv;
+                    FORCE_GOLDHEN = false;
+                } else if (_plOv === "hen") {
+                    payloadKind = "hen1404";   // 'hen' = the proven HEN
                     FORCE_GOLDHEN = false;
                 }
             } catch (_plQErr) { }
@@ -18902,7 +18910,7 @@ function makeRpc(worker) {
             // run.  If it is missing or says an older tag, the PS4 executed a
             // cached chain_afunix.js -- clear the browser cache / press the
             // Update-cache button and retry.
-            mark("JB-BUILD", "WebKitty-1404 v14 (console model select: Fat/Slim/Pro radio -> PRO_DMEM_MANUAL, warning kept)");
+            mark("JB-BUILD", "WebKitty-1404 v15 (PS4HEN -> proven 14.04 HEN; hen_sc demoted to experimental &pl=hensc)");
             mark("JB", "starting 7-stage 14.04 HEN run (verbose)");
             for (let n = 0; n < JB_STAGES.length; ++n) {
                 const label = JB_STAGES[n][0], path = JB_STAGES[n][1],

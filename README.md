@@ -38,6 +38,19 @@ DMEM fix explained below.
 
 ## Changelog
 
+### 2026-12-19 (second) — PS4HEN payload safety reroute
+
+- **Fixed — PS4HEN no longer launches the unverified Scene-Collective blob:**
+  a `hen_sc.bin` test run ended in system-level dialogs ("this page is not
+  responding", "there is not enough system memory"). That blob is a generic
+  upstream `ps4-hen-plugins` CI build whose firmware target was never
+  verified on 14.04 — launching unknown kernel patches is exactly what those
+  dialogs indicate. The PS4HEN flavor now routes to **`hen_1404_v2.bin`, the
+  proven 14.04 HEN** the chain was developed with (strict gates, entry
+  0x5990). The Scene-Collective blob stays in the tree as the experimental
+  `hensc` profile, reachable only via `&pl=hensc` until it is proven on
+  hardware. Chain build marker: **v15**.
+
 ### 2026-12-19 — HTTPS prompt fix + documentation
 
 - **Fixed — the HTTPS prompt stays on YOUR site:** on a PS4 over HTTPS the
@@ -203,7 +216,7 @@ no PC software required (a PC is optional, see Quick start).
 | Flavor | What it loads | What you get |
 |---|---|---|
 | **GoldHEN** *(default)* | `goldhen_proport.bin` — the stable build | The full GoldHEN experience: menu, plugin support, the usual extras. Best first choice. |
-| **PS4HEN** | `hen_sc.bin` — Scene-Collective's HEN | A lighter, classic Homebrew Enabler. |
+| **PS4HEN** | `hen_1404_v2.bin` — the proven 14.04 HEN | The classic Homebrew Enabler this chain was developed and verified with. |
 | **nexHEN** | `nexHEN-ps4.bin` — ItsJokerZz nexHEN v1.10 | A different HEN lineage with its own feature set. |
 
 Your choice is remembered (browser localStorage) and re-applied automatically.
@@ -323,8 +336,8 @@ is intentional and harmless — it is the price of a clean exit.
 | GoldHEN *(default)* | `includes/payloads/HEN/goldhen_proport.bin` | 298,776 | `7f5737adfd35df79167d9e52389db26bc33ff6ce12674fa4b6cd6a4ecf54cadd` | stable GoldHEN build from the XeMoNet-proport host |
 | GoldHEN (fallback) | `includes/payloads/HEN/goldhen_b19.bin` | 324,984 | `7d5985ae6ffd22d66f2a25dd56d0ce3212f87fdd4e67bd7d309401bba2991870` | b33's 14.04 GoldHEN build |
 | nexHEN | `includes/payloads/HEN/nexHEN-ps4.bin` | 1,730,928 | `0fc404c5ab432fc5260c738617875e86af4d4d92f60071185484504fe0eee9aa` | ItsJokerZz nexHEN v1.10 |
-| PS4HEN | `includes/payloads/HEN/hen_sc.bin` | 502,656 | `32f97d7ae665975a082a683dc97a9ed2aeb95241d1a18a90eaca19953cb6bceb` | Scene-Collective ps4-hen (pre-release) |
-| proven HEN (fallback) | `src/slopkit-1404/patches/hen_1404_v2.bin` | 574,464 | `15bcd0bb546e2164e2640bcded2fa8835d4f769b5043288c9636bc7ec37210fe` | the original 14.04 HEN the chain was developed with |
+| PS4HEN | `src/slopkit-1404/patches/hen_1404_v2.bin` | 574,464 | `15bcd0bb546e2164e2640bcded2fa8835d4f769b5043288c9636bc7ec37210fe` | **the proven 14.04 HEN** the chain was developed with (strict gates) |
+| (experimental) | `includes/payloads/HEN/hen_sc.bin` | 502,656 | `32f97d7ae665975a082a683dc97a9ed2aeb95241d1a18a90eaca19953cb6bceb` | Scene-Collective ps4-hen CI build — **not routed by default** (firmware target unverified; `&pl=hensc` only) |
 
 All five are gate-verified against these exact bytes (size, entry point,
 checksum, content markers). The loader **refuses to map anything that does
@@ -335,7 +348,7 @@ Notes:
 - **nexHEN** is not a standard `e9`-jmp image — its entry is the function
   prologue at offset 0 (`55 48 89 e5`), and it gets a **4 MiB** memory map
   (the image plus its BSS needs more than the default 2 MiB).
-- **PS4HEN/hen_sc** enters at `0x4c48` via a standard `e9` jump.
+- **PS4HEN** (`hen_1404_v2.bin`) enters at `0x5990`; the experimental **hensc** blob enters at `0x4c48` — both via standard `e9` jumps.
 - The older `goldhen_v2.4b18.x.bin` files from upstream WebKitty are still in
   the tree for other firmware flows; the 14.04 chain routes every GoldHEN
   selection to the stable `goldhen_proport.bin` instead.
@@ -362,7 +375,8 @@ so a wrong guess is always diagnosable from the transcript.
 | Override | Effect |
 |---|---|
 | `?pl=nexhen` / `&pl=nexhen` in the URL | load nexHEN this boot, regardless of radios |
-| `?pl=hen` | load Scene-Collective HEN this boot |
+| `?pl=hen` or `?pl=hen1404` | load the proven 14.04 HEN this boot |
+| `?pl=hensc` | **experimental** — Scene-Collective build, firmware target unverified |
 | `?pl=goldhen` | load the stable GoldHEN this boot |
 | `?pl=hen1404` | load the proven 14.04 HEN this boot |
 | `FORCE_GOLDHEN = true` (one line in `chain_afunix.js`) | kill switch: every flavor loads stable GoldHEN (the old safety hold) |
