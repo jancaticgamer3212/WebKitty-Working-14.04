@@ -34,10 +34,10 @@
         var savedTheme = localStorage.getItem('theme') || "index";
         var savedColor = localStorage.getItem('color') || "default";
         if (savedTheme) {
-            document.getElementById('main-stylesheet').setAttribute('href', './includes/css/layouts/' + savedTheme + '.css');
+            document.getElementById('main-stylesheet').setAttribute('href', './includes/css/layouts/' + savedTheme + '.css?v=20261219');
         }
         if (savedColor) {
-            document.getElementById('color-stylesheet').setAttribute('href', './includes/css/colors/' + savedColor + '.css');
+            document.getElementById('color-stylesheet').setAttribute('href', './includes/css/colors/' + savedColor + '.css?v=20261219');
         }
         var rtlLangs = ["ar", "fa"];
         if (rtlLangs.indexOf(localStorage.getItem('language')) !== -1)
@@ -934,29 +934,29 @@
             }
         }
     </script>
-    <script src="./includes/js/storage.js"></script>
-    <script src="./includes/js/testMode.js"></script>
-    <script src="./includes/js/firmware.js"></script>
-    <script src="./includes/js/utilities.js"></script>
-    <script src="./includes/js/HENs.js"></script>
-    <script src="./includes/js/checkFw.js"></script>
+    <script src="./includes/js/storage.js?v=20261219"></script>
+    <script src="./includes/js/testMode.js?v=20261219"></script>
+    <script src="./includes/js/firmware.js?v=20261219"></script>
+    <script src="./includes/js/utilities.js?v=20261219"></script>
+    <script src="./includes/js/HENs.js?v=20261219"></script>
+    <script src="./includes/js/checkFw.js?v=20261219"></script>
     <!-- Choose jailbreak.js or jailbreak-legacy.js for older browsers, generated with Babel -->
     <script id="main-logic-loader">
         (function () {
             var isModern = 'noModule' in document.createElement('script');
-            var scriptPath = isModern ? './includes/js/jailbreak.js' : './includes/js/jailbreak-legacy.js';
+            var scriptPath = isModern ? './includes/js/jailbreak.js?v=20261219' : './includes/js/jailbreak-legacy.js?v=20261219';
             document.write('<script src="' + scriptPath + '"><\/script>');
         })();
     </script>
-    <script src="./includes/js/initial.js"></script>
-    <script src="./includes/js/cache.js"></script>
-    <script src="./includes/js/deliverPayload.js"></script>
-    <script src="./includes/js/payloadsList.js"></script>
-    <script src="./includes/js/design.js"></script>
-    <script src="./includes/js/language.js"></script>
-    <script src="./includes/js/autoJbRetry.js"></script>
-    <script src="./includes/js/events.js"></script>
-    <script src="./includes/js/payloadsHandler.js"></script>
+    <script src="./includes/js/initial.js?v=20261219"></script>
+    <script src="./includes/js/cache.js?v=20261219"></script>
+    <script src="./includes/js/deliverPayload.js?v=20261219"></script>
+    <script src="./includes/js/payloadsList.js?v=20261219"></script>
+    <script src="./includes/js/design.js?v=20261219"></script>
+    <script src="./includes/js/language.js?v=20261219"></script>
+    <script src="./includes/js/autoJbRetry.js?v=20261219"></script>
+    <script src="./includes/js/events.js?v=20261219"></script>
+    <script src="./includes/js/payloadsHandler.js?v=20261219"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             if (window.abortLoading) return;

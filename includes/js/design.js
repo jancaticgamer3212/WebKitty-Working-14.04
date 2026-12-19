@@ -3,7 +3,7 @@ function setLayout(theme) {
     if (styleSheet) {
         // Ensure we don't end up with "index.css.css"
         var fileName = (theme.slice(-4) === '.css') ? theme : theme + '.css';
-        styleSheet.setAttribute('href', './includes/css/layouts/' + fileName);
+        styleSheet.setAttribute('href', './includes/css/layouts/' + fileName + '?v=20261219');
         storage.set('theme', theme);
 
         if (theme == 'compact') {
@@ -20,7 +20,7 @@ function setTheme(color) {
     var styleSheet = document.getElementById('color-stylesheet');
     if (styleSheet) {
         var fileName = (color.slice(-4) === '.css') ? color : color + '.css';
-        styleSheet.setAttribute('href', './includes/css/colors/' + fileName);
+        styleSheet.setAttribute('href', './includes/css/colors/' + fileName + '?v=20261219');
         storage.set('color', color);
     }
 }

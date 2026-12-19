@@ -73,6 +73,17 @@ DMEM fix explained below.
   valid exploit chain if a navigation ever failed — is gone. Verified with
   7 new cache-gate scenarios + the 15 prompt scenarios. (`cache.js`,
   `index.html`)
+- **Fixed — stale files on GitHub Pages ("the fix never applies"):** Pages
+  sends `Cache-Control: max-age=600`, and an AppCache built during the old
+  cache detour could hold copies even longer, so the PS4 kept running old
+  `includes/js/*` code after fixes shipped. Every page include now carries a
+  version stamp (`?v=20261219`): all script tags, the jailbreak loader, and
+  the dynamic stylesheet hrefs in `index.html`, `exploit.html` and
+  `design.js`. A versioned URL is a cache miss in BOTH layers (HTTP and
+  AppCache), so fixes apply on the next load. The manifest comment was
+  bumped to `# v11` so any stale AppCache refreshes itself at its next
+  check. **When you change anything under `includes/`, bump `20261219`**
+  (search & replace across the three files) — see section 13.
 - **Removed — upstream `CNAME` file:** it pointed GitHub Pages at the
   original author's custom domain — a hijack risk for any fork. This repo's
   Pages configuration already ignored it (`cname: null`), so removing it
@@ -542,9 +553,15 @@ Caching behavior to know when you push changes:
 
 - **Chain, stages, payloads** are fetched with cache-busting query strings
   (`?v=` / `?cb=`) — they update **instantly** on the next page load.
-- **`includes/js/*.js`** are fetched plainly; Pages sends `max-age=600`, so
-  the PS4 may keep an old copy for up to ~10 minutes after a push. Wait, or
-  clear the browser cache on the PS4.
+- **Page includes (`includes/js/*.js`, CSS, the loaders)** now carry a
+  version stamp (`?v=20261219`). Changing a file under `includes/` without
+  bumping the stamp means the PS4 can keep the old copy — so **bump the
+  stamp** (search & replace `20261219` in `index.html`, `exploit.html`,
+  `design.js`) with every change to them.
+- **`index.html` itself** is still fetched plain; Pages sends `max-age=600`,
+  so after a push it may take ~10 minutes to refresh. To force it instantly,
+  open the URL once with any extra query (e.g. `?x=1`) — a different URL is
+  a cache miss.
 - **AppCache manifests** (`includes/caches/manifest/*.manifest`) are static
   files on Pages. If you change something they cache and use the offline-cache
   flow, edit the `# vNN` comment line in the manifest so browsers treat it as
