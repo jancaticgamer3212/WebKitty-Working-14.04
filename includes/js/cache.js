@@ -74,8 +74,17 @@
 window.addEventListener('load', function () {
     var ps4User = (typeof isPS4Console === 'function') ? isPS4Console() : false;
 
-    // check for applicationCache only on PS4
-    if (ps4User && !devMode && (!window.applicationCache || window.applicationCache.status === window.applicationCache.UNCACHED)) {
+    // FIX: the offline AppCache build is a LAN-hosting feature.  On a public
+    // host (GitHub Pages & friends) the console is online anyway, and a
+    // virgin AppCache origin would detour EVERY visit through cache.html --
+    // a ~21 MB iframe download that can stall or error -- before the
+    // jailbreak could ever run.  Only local-server origins keep the redirect.
+    var isLocalServer = /^(127\.|192\.168\.|10\.|172\.(1[6-9]|2[0-9]|3[0-1])\.)/
+        .test(window.location.hostname);
+
+    // check for applicationCache only on PS4 + local servers
+    if (ps4User && !devMode && isLocalServer
+            && (!window.applicationCache || window.applicationCache.status === window.applicationCache.UNCACHED)) {
         // Not cached! Redirecting...
         window.location.href = testModeUrl('./cache.html');
     }

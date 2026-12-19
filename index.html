@@ -75,7 +75,13 @@
             lsSet("dontHTTPS", "1");      // the host forces HTTPS -- stop asking
         } else if (isThisPS4 && goToHttps && !isLocalServer && isCurrentHTTPS) {
             if (confirm("You are currently using HTTPS, which prevents loading payloads through a local bin/elf loader servers, switch to http on this site instead? (recommended)")) {
-                window.abortLoading = true;
+                // Remember the choice BEFORE navigating: if the switch is
+                // ever blocked (HSTS, browser policy), the page still ends
+                // up fully usable over HTTPS -- no repeat prompt.  Upstream's
+                // abortLoading flag here could also strand the page: it
+                // skips loadSettings() (and with it CheckFW, which validates
+                // the exploit chain) if the navigation below ever failed.
+                lsSet("dontHTTPS", "1");
                 // Stay on the site the user opened: same host/path/query,
                 // http scheme, tagged so a bounce-back is recognized.
                 // (Upstream hardcoded webkitty.arabpixel.net here, dragging

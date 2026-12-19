@@ -59,6 +59,20 @@ DMEM fix explained below.
   exception-safe, so even a console with blocked localStorage gets exactly
   one prompt per visit — never a loop. Verified with a 15-scenario harness
   against the real `index.html` and GitHub's live 301 behavior.
+- **Fixed — the jailbreak was blocked on GitHub Pages:** when the console's
+  AppCache for an origin is empty, WebKitty detours EVERY visit through
+  `cache.html` (a ~21 MB offline-cache build) before anything else happens.
+  The LAN origin's cache was pre-built from earlier sessions — which is why
+  LAN hosting worked while Pages never reached the chain. The detour is now
+  limited to local-server origins; public hosts load the page directly. The
+  14.04 chain itself is https-clean (same-origin fetches only — verified:
+  zero absolute `http://` references in `src/slopkit-1404/`), so Pages now
+  runs it end to end. Also hardened the prompt's YES branch: the choice is
+  remembered before navigating, and upstream's `abortLoading` flag — which
+  could skip `loadSettings()`/`CheckFW()` and leave the JB button without a
+  valid exploit chain if a navigation ever failed — is gone. Verified with
+  7 new cache-gate scenarios + the 15 prompt scenarios. (`cache.js`,
+  `index.html`)
 - **Removed — upstream `CNAME` file:** it pointed GitHub Pages at the
   original author's custom domain — a hijack risk for any fork. This repo's
   Pages configuration already ignored it (`cname: null`), so removing it
