@@ -639,3 +639,7 @@ consoles **you own**, at **your own risk**.
 - No warranty of any kind; see the AGPL-3.0 license text.
 - Keep your console's firmware update behavior in mind: this build targets
   14.04 specifically.
+
+## TESTERS
+
+- The exploit was tested by me and multaple people on discord. i will keep the anoymonus. On my ps4 pro it worked. on Someone else s ps4 slim the exploit loaded, and on another tester s ps4 pro it worked. so we can confirm the exploit works. Only tester on a fat ps4 is left and were good.
